@@ -1,0 +1,45 @@
+# Müzik uygulaması (Flutter)
+
+Spotify benzeri basit bir müzik çalar: popüler şarkıları listeler, arama yapar, çalar, ileri/geri ve ilerleme çubuğu vardır. Müzikler Jamendo'nun ücretsiz, telifsiz API'sinden akıtılır.
+
+## Kurulum
+
+1. Flutter ve Android Studio'yu kur (https://docs.flutter.dev/get-started/install). `flutter doctor` komutu hatasız olmalı.
+2. Proje oluştur ve paketleri ekle:
+
+   ```
+   flutter create muzik_app
+   cd muzik_app
+   flutter pub add just_audio http
+   ```
+
+3. Bu klasördeki `main.dart` dosyasını `muzik_app/lib/main.dart` ile değiştir.
+4. `android/app/src/main/AndroidManifest.xml` dosyasında `<application` satırından önce internet iznini ekle:
+
+   ```xml
+   <uses-permission android:name="android.permission.INTERNET"/>
+   ```
+
+5. https://developer.jamendo.com adresinde ücretsiz bir uygulama oluşturup `client_id` al, `main.dart` içindeki `kClientId` değerine yaz.
+
+## Çalıştırma ve APK
+
+Telefonu USB ile bağla (geliştirici modu açık) ve dene:
+
+```
+flutter run
+```
+
+APK üretmek için:
+
+```
+flutter build apk --release
+```
+
+Dosya şurada oluşur: `build/app/outputs/flutter-apk/app-release.apk`
+
+## Sonraki adımlar
+
+- Arka planda ve kilit ekranında çalma: `just_audio_background` paketi
+- Favoriler ve çalma listeleri: `shared_preferences` veya `sqflite`
+- Karıştır / tekrarla düğmeleri
