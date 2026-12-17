@@ -1,45 +1,38 @@
-# Müzik uygulaması (Flutter)
+name: Build APK
 
-Spotify benzeri basit bir müzik çalar: popüler şarkıları listeler, arama yapar, çalar, ileri/geri ve ilerleme çubuğu vardır. Müzikler Jamendo'nun ücretsiz, telifsiz API'sinden akıtılır.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
 
-## Kurulum
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-1. Flutter ve Android Studio'yu kur (https://docs.flutter.dev/get-started/install). `flutter doctor` komutu hatasız olmalı.
-2. Proje oluştur ve paketleri ekle:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-   ```
-   flutter create muzik_app
-   cd muzik_app
-   flutter pub add just_audio http
-   ```
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
 
-3. Bu klasördeki `main.dart` dosyasını `muzik_app/lib/main.dart` ile değiştir.
-4. `android/app/src/main/AndroidManifest.xml` dosyasında `<application` satırından önce internet iznini ekle:
+      - name: Flutter projesini olustur
+        run: |
+          flutter create --org com.example --project-name muzik_app app
+          cp main.dart app/lib/main.dart
+          cd app
+          flutter pub add just_audio http
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
 
-   ```xml
-   <uses-permission android:name="android.permission.INTERNET"/>
-   ```
+      - name: APK derle
+        working-directory: app
+        run: flutter build apk --release
 
-5. https://developer.jamendo.com adresinde ücretsiz bir uygulama oluşturup `client_id` al, `main.dart` içindeki `kClientId` değerine yaz.
-
-## Çalıştırma ve APK
-
-Telefonu USB ile bağla (geliştirici modu açık) ve dene:
-
-```
-flutter run
-```
-
-APK üretmek için:
-
-```
-flutter build apk --release
-```
-
-Dosya şurada oluşur: `build/app/outputs/flutter-apk/app-release.apk`
-
-## Sonraki adımlar
-
-- Arka planda ve kilit ekranında çalma: `just_audio_background` paketi
-- Favoriler ve çalma listeleri: `shared_preferences` veya `sqflite`
-- Karıştır / tekrarla düğmeleri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muzik-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
